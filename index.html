@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f1ff">
+  <meta name="description" content="Логопедическая игра ЛОГОБУДНИ: соединяй пять шариков с одинаковыми картинками и тренируй звук Р.">
+  <title>Шарики-Стрелялки — ЛОГОБУДНИ</title>
+  <link rel="stylesheet" href="./styles.css?v=30">
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <main class="app-shell">
+    <section id="homeScreen" aria-label="Выбор игры">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✳</div>
+        <div>
+          <div class="brand-name">ЛОГОБУДНИ</div>
+          <div class="brand-subtitle">играем и говорим</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="intro title-art">
+      <h1><img src="./ui/game-title.png" alt="Шарики-Стрелялки — автоматизация звука [Р] во всех позициях"></h1>
+      <p>Прицелься, найди такую же картинку и собери пять одинаковых шариков!</p>
+    </div>
+
+    <div class="setup-panel">
+      <h2>Выбери позицию звука Р</h2>
+      <div class="position-tiles" role="group" aria-label="Позиция звука Р">
+        <button type="button" class="position-tile" data-position="initial" aria-pressed="true" aria-label="Р в начале слова"><img src="./ui/level-initial.png" alt="Р в начале слова"></button>
+        <button type="button" class="position-tile" data-position="middle" aria-pressed="false" aria-label="Р в середине слова"><img src="./ui/level-middle.png" alt="Р в середине слова"></button>
+        <button type="button" class="position-tile" data-position="final" aria-pressed="false" aria-label="Р в конце слова"><img src="./ui/level-final.png" alt="Р в конце слова"></button>
+        <button type="button" class="position-tile" data-position="clusters" aria-pressed="false" aria-label="Р в стечениях"><img src="./ui/level-clusters.png" alt="Р в стечениях"></button>
+      </div>
+      <section id="positionOptions" class="cluster-options" aria-label="Выбор уровня">
+        <h3 id="positionLevelsTitle">Р в начале слова — выбери уровень</h3>
+        <div id="positionLevels" class="cluster-levels" role="group" aria-label="Уровни: Р в начале слова"></div>
+      </section>
+      <section id="clusterOptions" class="cluster-options" aria-label="Разделы стечений" hidden>
+        <h3>Выбери раздел</h3>
+        <div class="cluster-groups" role="group" aria-label="Стечения по согласным">
+          <button type="button" data-cluster-group="kg" aria-pressed="false">Стечения с К–Г<span>19 слов · 4 уровня</span></button>
+          <button type="button" data-cluster-group="pb" aria-pressed="true">Стечения с П–Б<span>8 слов · 2 уровня</span></button>
+          <button type="button" data-cluster-group="d" aria-pressed="false">Стечения с Д<span>6 слов · 1 уровень</span></button>
+          <button type="button" data-cluster-group="t" aria-pressed="false">Стечения с Т<span>6 слов · 1 уровень</span></button>
+        </div>
+        <h3 id="clusterLevelsTitle">Стечения с П–Б — выбери уровень</h3>
+        <div id="clusterLevels" class="cluster-levels" role="group" aria-label="Уровни: Стечения с П–Б"></div>
+      </section>
+      <button type="button" id="startGameButton" class="primary-button start-game" aria-label="Играть"><img src="./ui/play.png" alt="Играть"></button>
+      <div class="scene-picker">
+        <p class="scene-picker-title">Фон игры: <span id="sceneName" aria-live="polite">Небо и холмы</span></p>
+        <div class="scene-strip" role="group" aria-label="Выбор фона">
+          <button type="button" id="previousScene" class="scene-arrow" aria-label="Показать предыдущие фоны"><img src="./ui/arrow-left.png" alt=""></button>
+          <div id="sceneChoices" class="scene-choices" role="group" aria-label="Варианты фона"></div>
+          <button type="button" id="nextScene" class="scene-arrow" aria-label="Показать следующие фоны"><img src="./ui/arrow-right.png" alt=""></button>
+        </div>
+      </div>
+    </div>
+    </section>
+    <div class="content-grid" id="playScreen" hidden>
+      <section class="game-card" aria-label="Игровое поле">
+        <div class="game-toolbar">
+          <div class="stats-group">
+            <div class="stat">
+              <div class="stat-icon star-icon" aria-hidden="true">★</div>
+              <div><span class="stat-label">Очки</span><strong id="score">0</strong></div>
+            </div>
+            <div class="stat">
+              <div class="stat-icon pop-icon" aria-hidden="true">✦</div>
+              <div><span class="stat-label">Лопнуло</span><strong id="popped">0</strong></div>
+            </div>
+            <div class="stat">
+              <div class="stat-icon shot-icon" aria-hidden="true">➶</div>
+              <div><span class="stat-label">Выстрелы</span><strong id="shots">0</strong></div>
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="homeButton" class="toolbar-button">Домой</button>
+            <button type="button" class="toolbar-button" data-dialog-open="helpDialog"><span aria-hidden="true">?</span> Правила</button>
+            <button type="button" class="toolbar-button" data-dialog-open="materialDialog"><span aria-hidden="true">▦</span> Слова</button>
+            <button type="button" class="toolbar-button" data-dialog-open="settingsDialog"><span aria-hidden="true">⚙</span> Настройки</button>
+            <button type="button" id="fullscreenButton" class="fullscreen-button" aria-label="Развернуть игру на весь экран" title="Играть на весь экран"><span aria-hidden="true">⛶</span> <span class="fullscreen-label">Экран</span></button>
+          </div>
+        </div>
+
+        <div class="game-stage" id="stage">
+          <canvas id="gameCanvas" tabindex="0" width="1800" height="900" aria-label="Шарики с картинками. Передвиньте курсор для прицеливания и нажмите, чтобы выстрелить. Можно также прицеливаться стрелками клавиатуры и стрелять пробелом."></canvas>
+          <div class="stage-topnote"><span class="sparkle">✦</span> <span id="levelLabel">Уровень 1 из 3</span> · Собери 5 одинаковых <span class="sparkle">✦</span></div>
+          <div id="endScreen" class="end-screen" hidden>
+            <div class="end-illustration" id="endIcon" aria-hidden="true">🏆</div>
+            <h2 id="endTitle">Ура! Все шарики собраны!</h2>
+            <p id="endText">Отличная работа со звуком Р!</p>
+            <div class="end-score">⭐ <span id="endPoints">0</span> очков</div>
+            <button id="playAgainButton" type="button" class="primary-button">Играть ещё раз ↗</button>
+          </div>
+        </div>
+
+        <div class="game-bottom">
+          <div class="next-ball">
+            <div class="next-icon-shell" id="nextBubble"><img class="next-icon" id="nextImage" src="./images/ryba.webp" alt=""></div>
+            <div><span>Следующий шарик</span><strong id="nextWord">РАКЕТА</strong></div>
+          </div>
+          <div class="game-action-buttons">
+            <button type="button" id="soundButton" class="icon-button" title="Включить или выключить звук" aria-label="Выключить звук" aria-pressed="true">♫</button>
+            <button type="button" id="restartButton" class="restart-button"><span aria-hidden="true">↻</span> Заново</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+    <footer>С любовью к маленьким победам <span>♡</span> ЛОГОБУДНИ</footer>
+  </main>
+
+  <dialog id="helpDialog" class="info-modal" aria-labelledby="helpTitle">
+    <div class="modal-heading">
+      <div><span class="tiny-label">Правила игры</span><h2 id="helpTitle">Собери пятёрку! 🎯</h2></div>
+      <button type="button" class="modal-close" data-dialog-close aria-label="Закрыть окно">×</button>
+    </div>
+    <p class="modal-lead">Наверху висят группы шариков с картинками. В пушке появляется случайный шарик из текущего набора.</p>
+    <div class="modal-steps">
+      <div><span>1</span><p>Найди такую же картинку и прицелься.</p></div>
+      <div><span>2</span><p>Выстрели и назови слово. Следующий шарик можно выпускать сразу.</p></div>
+      <div><span>3</span><p>Соедини <b>5 или больше одинаковых шариков</b>, чтобы они лопнули.</p></div>
+    </div>
+    <div class="modal-tip">💡 Группы одного вида могут находиться в разных местах. Шарики с другими картинками остаются на поле. От боковых стенок можно делать рикошет.</div>
+  </dialog>
+
+  <dialog id="materialDialog" class="info-modal" aria-labelledby="materialTitle">
+    <div class="modal-heading">
+      <div><span class="tiny-label">Речевой материал</span><h2 id="materialTitle">Слова на звук Р</h2></div>
+      <button type="button" class="modal-close" data-dialog-close aria-label="Закрыть окно">×</button>
+    </div>
+    <p class="modal-lead">В каждом раунде — 6 разных слов со звуком [Р]. Каждая картинка встречается от 2 до 4 раз в разных местах поля.</p>
+    <div class="word-grid modal-word-grid" id="wordGrid" aria-label="Слова текущего набора"></div>
+    <p class="word-note" id="materialNote">При переходе на следующий раунд набор из шести слов меняется. За три раунда встретятся все 17 слов.</p>
+  </dialog>
+
+  <dialog id="settingsDialog" class="info-modal" aria-labelledby="settingsTitle">
+    <div class="modal-heading">
+      <div><span class="tiny-label">Для логопеда</span><h2 id="settingsTitle">Настройки</h2></div>
+      <button type="button" class="modal-close" data-dialog-close aria-label="Закрыть окно">×</button>
+    </div>
+    <label class="setting-row"><span><strong>Линия прицела</strong><small>Помогает рассчитать полёт шарика</small></span><input id="aimToggle" type="checkbox" checked><span class="toggle" aria-hidden="true"></span></label>
+    <div class="range-setting">
+      <div class="range-header"><strong>Картинок на поле</strong><span id="poolCount">6 из 17</span></div>
+      <button id="applySettingsButton" class="outline-button" type="button">Начать игру заново</button>
+    </div>
+    <p class="setting-hint">В каждом раунде участвуют шесть видов шариков — по 2–4 шарика каждого вида. Они расположены в разных местах поля. После каждого выстрела паузы нет.</p>
+  </dialog>
+  <script src="./game.js?v=29" defer></script>
+</body>
+</html>
